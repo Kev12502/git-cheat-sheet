@@ -236,6 +236,37 @@
     });
   });
 
+
+  /**
+   * Light / dark.
+   *
+   * Eddie's contract (ed-r-theme-switcher): the :root tokens are the default
+   * theme and each alternative is a class on <html>, with the choice persisted
+   * to localStorage["ed-theme"]. This uses the same key and the same mechanism
+   * as the recipe, so the two stay interchangeable — it exists only because the
+   * recipe labels its options from the theme catalog ("BFW", "BFW Dark") and
+   * says not to rename them per-site, and this page wants "Light" and "Dark".
+   */
+  var THEME_KEY = "ed-theme";
+  var THEMES = ["bfw-dark"];
+  var picker = document.querySelector(".theme-choice");
+
+  if (picker) {
+    var stored = "";
+    try { stored = localStorage.getItem(THEME_KEY) || ""; } catch (err) { /* storage can be blocked */ }
+    picker.value = stored;
+
+    picker.addEventListener("change", function (event) {
+      var chosen = event.target.value || "";
+      THEMES.forEach(function (name) { document.documentElement.classList.remove(name); });
+      if (chosen) document.documentElement.classList.add(chosen);
+      try {
+        if (chosen) localStorage.setItem(THEME_KEY, chosen);
+        else localStorage.removeItem(THEME_KEY);
+      } catch (err) { /* the choice still applies for this visit */ }
+    });
+  }
+
   /**
    * Table of contents, marking the section in view.
    *

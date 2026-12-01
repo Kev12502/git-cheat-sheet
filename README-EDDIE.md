@@ -9,7 +9,7 @@ eddie-web-components ed-page, ed-header, ed-main, ed-footer, ed-layout,
                      ed-layout-section, ed-layout-container, ed-section,
                      ed-heading, ed-text-passage, ed-code,
                      ed-grid, ed-link-list, ed-cluster
-eddie-recipes        ed-r-theme-switcher
+(no recipes — see the theme note below)
 ```
 
 ## What changed
@@ -19,11 +19,31 @@ eddie-recipes        ed-r-theme-switcher
 | 15 hand-authored custom properties, duplicated for dark mode | `bfw` / `bfw-dark` token stylesheets |
 | 4 Google Fonts over CDN | Eddie's self-hosted League Gothic + Montserrat |
 | 660 lines of bespoke CSS | 40 lines of layout glue, every value an `--ed-*` token |
-| Hand-rolled `localStorage` theme toggle | `ed-r-theme-switcher` |
+| Hand-rolled `localStorage` theme toggle | `ed-select-field` on Eddie's theme contract |
 | 11 hand-authored SVG + GSAP timelines | unchanged, but repainted in Eddie tokens |
 
 `styles.css` defines no colours, no type scale and no component styling. If something
 needs those, it should come from an Eddie component rather than from this repo.
+
+## Theming
+
+Eddie's contract, as `ed-r-theme-switcher` documents it: the `:root` tokens *are* the
+default theme, and every alternative is a class on `<html>`, with the choice persisted
+to `localStorage["ed-theme"]`. So this page loads `bfw/build/css/tokens.css` (`:root`,
+light) plus `bfw-dark/build/css/bfw-dark.css` (class-scoped), and `<html>` carries no
+theme class until Dark is chosen. Eddie's documented one-liner sits in `<head>` to
+avoid a flash of light on a repeat visit.
+
+The control is `ed-select-field` rather than the recipe, for one reason: the recipe
+labels its options from the theme catalog — "BFW" and "BFW Dark" — and says explicitly
+not to rename them per-site. This page wants "Light" and "Dark". It composes the same
+primitive the recipe composes and uses the same storage key and the same class
+mechanism, so the two remain interchangeable.
+
+> Getting this wrong is worth recording: loading the class-scoped `.bfw` build and
+> setting `class="bfw"` looks fine until someone picks the default theme. The class
+> comes off, and with no `:root` tokens underneath, the whole page loses its styling
+> while dark mode keeps working.
 
 ## The figures stay hand-drawn, on purpose
 

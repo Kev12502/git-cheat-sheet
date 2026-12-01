@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="bfw">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Git cheat sheet</title>
   <meta name="description" content="Eleven Git and GitHub ideas, each with a description, practical considerations, a diagram, and places to read further.">
 
+  <script>try{var t=localStorage.getItem('ed-theme');if(t)document.documentElement.classList.add(t)}catch(e){}</script>
+
   <!-- Eddie Design System 0.81.0 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-design-tokens@0.81.0/bfw/css/fonts.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-design-tokens@0.81.0/bfw/build/css/bfw.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-design-tokens@0.81.0/bfw/build/css/tokens.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-design-tokens@0.81.0/bfw-dark/css/fonts.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-design-tokens@0.81.0/bfw-dark/build/css/bfw-dark.css">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-web-components@0.81.0/cdn/eddie-autoloader.js"></script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@brad-frost-web/eddie-recipes@0.81.0/cdn/eddie-recipes-autoloader.js"></script>
 
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -21,7 +22,10 @@
     <ed-header>
       <ed-cluster justify="between" align="center" gap="lg" class="site-header-row">
         <ed-heading tagName="p" variant="label-lg"><a href="#top">Git cheat sheet</a></ed-heading>
-        <ed-r-theme-switcher themes="bfw,bfw-dark" label="Theme"></ed-r-theme-switcher>
+        <ed-select-field label="Theme" fieldId="theme" class="theme-choice">
+          <option value="">Light</option>
+          <option value="bfw-dark">Dark</option>
+        </ed-select-field>
       </ed-cluster>
     </ed-header>
 
