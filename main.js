@@ -210,6 +210,41 @@
     }
   };
 
+  /**
+   * Eddie's components upgrade asynchronously, and upgrading changes the
+   * layout. A ScrollTrigger created before that measures a page the reader
+   * never sees, which is why the figures sat at their opening frame on the
+   * deployed site but ran locally, where the CDN is warm and the shift lands
+   * before anything measures. So the timelines are built now and the triggers
+   * are created once the components are up — not created early and refreshed,
+   * because a refresh can revert a `once` trigger that already played.
+   */
+  var pendingTriggers = [];
+
+  function armTriggers() {
+    pendingTriggers.forEach(function (item) {
+      ScrollTrigger.create({
+        trigger: item.stage.closest(".concept"),
+        start: "top 72%",
+        once: true,
+        onEnter: function () { item.tl.play(); }
+      });
+    });
+    pendingTriggers = [];
+  }
+
+  function whenComponentsReady(done) {
+    if (!window.customElements || !customElements.whenDefined) { done(); return; }
+    var names = ["ed-page", "ed-layout", "ed-section", "ed-link-list-item"];
+    Promise.all(names.map(function (n) { return customElements.whenDefined(n); }))
+      .then(function () {
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+        });
+      })
+      .then(done, done);
+  }
+
   document.querySelectorAll(".stage").forEach((stage) => {
     const svg = stage.querySelector("svg");
     const caption = stage.querySelector("[data-caption]");
@@ -223,12 +258,7 @@
     if (reduce) {
       tl.progress(1);
     } else {
-      ScrollTrigger.create({
-        trigger: stage.closest(".concept"),
-        start: "top 72%",
-        once: true,
-        onEnter: () => tl.play()
-      });
+      pendingTriggers.push({ stage: stage, tl: tl });
     }
 
     button.addEventListener("click", () => {
@@ -247,17 +277,30 @@
    * recipe labels its options from the theme catalog ("BFW", "BFW Dark") and
    * says not to rename them per-site, and this page wants "Light" and "Dark".
    */
+  whenComponentsReady(armTriggers);
+
   var THEME_KEY = "ed-theme";
   var THEMES = ["bfw-dark"];
   var picker = document.querySelector(".theme-choice");
 
+  function storedTheme() {
+    try { return localStorage.getItem(THEME_KEY) || ""; } catch (err) { return ""; }
+  }
+
   if (picker) {
-    var stored = "";
-    try { stored = localStorage.getItem(THEME_KEY) || ""; } catch (err) { /* storage can be blocked */ }
-    picker.value = stored;
+    // ed-select-field has no `value` property — it hydrates `items` from the
+    // slotted <option>s, so the selection has to be expressed as a selected
+    // option before it upgrades. Setting .value on the host did nothing, which
+    // is why the control could read Light while the page was dark.
+    var current = storedTheme();
+    [].forEach.call(picker.querySelectorAll("option"), function (option) {
+      if (option.value === current) option.setAttribute("selected", "");
+      else option.removeAttribute("selected");
+    });
 
     picker.addEventListener("change", function (event) {
-      var chosen = event.target.value || "";
+      var inner = picker.shadowRoot && picker.shadowRoot.querySelector("select");
+      var chosen = inner ? inner.value : (event.target && event.target.value) || "";
       THEMES.forEach(function (name) { document.documentElement.classList.remove(name); });
       if (chosen) document.documentElement.classList.add(chosen);
       try {
