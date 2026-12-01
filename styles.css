@@ -371,7 +371,7 @@ main {
 }
 
 .consider ul,
-.resources {
+.resources ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -409,14 +409,17 @@ main {
 }
 
 .stage {
-  margin: 0;
+  margin: 1.6rem 0 0;
   background: var(--stage);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow);
 }
 
 .scene-svg {
+  display: block;
   width: 100%;
+  max-width: 860px;
+  margin: 1.2rem auto;
   height: auto;
   overflow: hidden;
   color: var(--ink);
@@ -484,11 +487,11 @@ main {
 
 .scene-svg text {
   fill: currentColor;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .scene-svg .small {
-  font-size: 11px;
+  font-size: 9.5px;
   fill: var(--muted);
 }
 
@@ -594,22 +597,23 @@ main {
   }
 
   .concept-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    grid-template-areas:
-      "what stage"
-      "consider stage"
-      "resources stage";
-    column-gap: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    row-gap: 1.8rem;
     align-items: start;
   }
 
-  .what { grid-area: what; }
-  .consider { grid-area: consider; }
-  .resources { grid-area: resources; }
   .stage {
-    grid-area: stage;
-    position: sticky;
-    top: 5.5rem;
+    margin-top: 2rem;
+  }
+
+  .stage figcaption {
+    padding: 1.1rem 1.4rem 1.2rem;
+  }
+
+  .caption {
+    min-height: 0;
+    font-size: 1.05rem;
   }
 
   .concept {
@@ -645,6 +649,17 @@ main {
 
   .concept {
     scroll-margin-top: 5.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shell,
+  .site-header {
+    width: min(1280px, calc(100% - 5rem));
+  }
+
+  .concept-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
