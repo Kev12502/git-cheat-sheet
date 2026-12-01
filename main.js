@@ -1,48 +1,17 @@
+/**
+ * The eleven figures are hand-drawn SVG driven by GSAP, not ed-diagram.
+ *
+ * Eddie's diagram language cannot carry them: it has no way to move a node
+ * between groups (Clone, Push/Pull, Rebase), no narrated caption or replay,
+ * and no diff or conflict grammar for the two code scenes. They are kept as
+ * they were, repainted in Eddie tokens so they still theme with bfw/bfw-dark.
+ * See README-EDDIE.md.
+ *
+ * Deliberately a classic script, not a module: browsers block local ES modules
+ * over file://, so a module here would leave every figure blank for anyone who
+ * opens index.html by double-clicking it.
+ */
 (function () {
-  const root = document.documentElement;
-  const themeButton = document.querySelector(".theme");
-
-  function currentTheme() {
-    if (root.dataset.theme) return root.dataset.theme;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  function applyTheme(theme) {
-    root.dataset.theme = theme;
-    themeButton.setAttribute("aria-pressed", String(theme === "dark"));
-    themeButton.textContent = theme === "dark" ? "Light" : "Dark";
-  }
-
-  applyTheme(currentTheme());
-
-  themeButton.addEventListener("click", () => {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    applyTheme(next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch (err) {
-      /* Storage can be blocked. The toggle still works for this visit. */
-    }
-  });
-
-  const tocLinks = document.querySelectorAll(".toc a");
-  const sections = document.querySelectorAll(".concept");
-
-  if ("IntersectionObserver" in window) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          tocLinks.forEach((link) => link.removeAttribute("aria-current"));
-          const active = document.querySelector('.toc a[href="#' + entry.target.id + '"]');
-          if (active) active.setAttribute("aria-current", "true");
-        });
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: 0.01 }
-    );
-    sections.forEach((section) => spy.observe(section));
-  }
-
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (!window.gsap) {
@@ -266,4 +235,60 @@
       tl.restart();
     });
   });
+
+
+  /**
+   * Light / dark.
+   *
+   * Eddie's contract (ed-r-theme-switcher): the :root tokens are the default
+   * theme and each alternative is a class on <html>, with the choice persisted
+   * to localStorage["ed-theme"]. This uses the same key and the same mechanism
+   * as the recipe, so the two stay interchangeable — it exists only because the
+   * recipe labels its options from the theme catalog ("BFW", "BFW Dark") and
+   * says not to rename them per-site, and this page wants "Light" and "Dark".
+   */
+  var THEME_KEY = "ed-theme";
+  var THEMES = ["bfw-dark"];
+  var picker = document.querySelector(".theme-choice");
+
+  if (picker) {
+    var stored = "";
+    try { stored = localStorage.getItem(THEME_KEY) || ""; } catch (err) { /* storage can be blocked */ }
+    picker.value = stored;
+
+    picker.addEventListener("change", function (event) {
+      var chosen = event.target.value || "";
+      THEMES.forEach(function (name) { document.documentElement.classList.remove(name); });
+      if (chosen) document.documentElement.classList.add(chosen);
+      try {
+        if (chosen) localStorage.setItem(THEME_KEY, chosen);
+        else localStorage.removeItem(THEME_KEY);
+      } catch (err) { /* the choice still applies for this visit */ }
+    });
+  }
+
+  /**
+   * Table of contents, marking the section in view.
+   *
+   * Eddie has no scrollspy. This drives its own ed-link-list-item through the
+   * documented isActive property rather than restyling the rows, so the look
+   * stays Eddie's. Recipe candidate: ed-r-toc.
+   */
+  var items = [].slice.call(document.querySelectorAll(".toc ed-link-list-item"));
+  var sections = [].slice.call(document.querySelectorAll("ed-section.concept"));
+
+  if ("IntersectionObserver" in window && items.length) {
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          items.forEach(function (item) {
+            item.isActive = item.getAttribute("href") === "#" + entry.target.id;
+          });
+        });
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: 0.01 }
+    );
+    sections.forEach(function (section) { spy.observe(section); });
+  }
 })();
