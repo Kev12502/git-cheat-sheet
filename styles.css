@@ -32,19 +32,164 @@ ed-layout-container {
   padding-bottom: var(--ed-spacing-64);
 }
 
-/* These diagrams are the point of the page, not a side illustration. */
-.concept ed-diagram {
-  display: block;
-  width: 100%;
+/* The figures are the point of the page, not a side illustration. */
+.stage {
   margin: var(--ed-spacing-32) 0;
 }
 
 .concept ed-code {
   display: block;
-  margin: var(--ed-spacing-32) 0 var(--ed-spacing-8);
+  margin: var(--ed-spacing-32) 0;
 }
 
-.concept .figure-note {
-  display: block;
-  margin-bottom: var(--ed-spacing-32);
+/* ---------------------------------------------------------------------------
+   The hand-drawn SVG figures.
+
+   Carried over from before the Eddie adoption because Eddie's diagram language
+   cannot express them (see README-EDDIE.md). Every colour, face and shadow
+   below resolves to an Eddie token, so they theme with bfw and bfw-dark — but
+   the shapes and the motion are this repo's own, not the design system's.
+   --------------------------------------------------------------------------- */
+
+.stage {
+  margin: 1.6rem 0 0;
+  background: var(--ed-theme-color-background-surface);
+  border: 1px solid var(--ed-theme-color-border-default);
+  box-shadow: var(--ed-theme-shadow-clearance-bold);
 }
+
+.scene-svg {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  margin: 1.2rem auto;
+  height: auto;
+  overflow: hidden;
+  color: var(--ed-theme-color-content-default);
+  background: var(--ed-theme-color-background-surface);
+  font-family: var(--ed-theme-typography-code-font-family);
+}
+
+.scene-svg .stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene-svg .stroke-gold {
+  stroke: var(--ed-theme-color-content-subtle);
+}
+
+.scene-svg .stroke-good {
+  stroke: var(--ed-theme-color-content-utility-success);
+}
+
+.scene-svg .stroke-bad {
+  stroke: var(--ed-theme-color-content-utility-error);
+}
+
+.scene-svg .hair {
+  stroke-width: 1.25;
+}
+
+.scene-svg .fill {
+  fill: var(--ed-theme-color-background-surface);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.scene-svg .fill-soft {
+  fill: var(--ed-theme-color-background-subtle);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.scene-svg .fill-gold {
+  fill: var(--ed-theme-color-background-viz-1);
+  stroke: none;
+}
+
+.scene-svg .fill-ink {
+  fill: currentColor;
+  stroke: none;
+}
+
+.scene-svg .good-bg {
+  fill: var(--ed-theme-color-background-utility-success);
+  stroke: var(--ed-theme-color-content-utility-success);
+  stroke-width: 1.25;
+}
+
+.scene-svg .bad-bg {
+  fill: var(--ed-theme-color-background-utility-error);
+  stroke: var(--ed-theme-color-content-utility-error);
+  stroke-width: 1.25;
+}
+
+.scene-svg text {
+  fill: currentColor;
+  font-size: 11px;
+}
+
+.scene-svg .small {
+  font-size: 9.5px;
+  fill: var(--ed-theme-color-content-subtle);
+}
+
+.scene-svg .gold-text {
+  fill: var(--ed-theme-color-content-subtle);
+}
+
+.scene-svg .good-text {
+  fill: var(--ed-theme-color-content-utility-success);
+}
+
+.scene-svg .on-gold {
+  fill: #1c140e;
+}
+
+.scene-svg .bad-text {
+  fill: var(--ed-theme-color-content-utility-error);
+}
+
+.stage figcaption {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  border-top: 1px solid var(--ed-theme-color-border-default);
+}
+
+.caption {
+  margin: 0;
+  flex: 1;
+  min-height: 3.2em;
+  font-family: var(--ed-theme-typography-body-default-font-family);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: var(--ed-theme-color-content-default);
+}
+
+.replay {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--ed-theme-color-content-default);
+  background: transparent;
+  color: var(--ed-theme-color-content-default);
+  font-family: var(--ed-theme-typography-body-default-font-family);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.replay:hover {
+  background: var(--ed-theme-color-content-default);
+  color: var(--ed-theme-color-background-default);
+}
+
